@@ -1,6 +1,6 @@
 # CTC experiment workspace
 
-Stage 0 through Stage 3 call the original 40-area `model_class.Model` dynamics via `original_model_runner.py`; the optional phase coupling and E→E gate are added by `ctc_model.CTCModel`. Stage 3 has been migrated, but its six scans have not yet been rerun with this implementation.
+Stage 0 through Stage 3 call the original 40-area `model_class.Model` dynamics via `original_model_runner.py`; the optional phase coupling and E→E gate are added by `ctc_model.CTCModel`. Stage 3 has been aligned to the shared runner and Stage 2 visual-attention pilot settings, but its six scans have not yet been rerun with this implementation.
 
 Stage 2 now targets visual attention: V4 receives the visual stimulus, a provisional frontal node (8l) receives the attention cue, and phase interactions/gating are restricted to 8l, V1, V2, and V4. It compares directed FLN phase coupling, common rhythm, and rate-only controls. The previous joint-threshold notebook is now Stage 3. Stage 2 pilot execution is opt-in and initially uses four paired seeds.
 
@@ -24,4 +24,4 @@ The Stage 1 MI circular-shift null uses 10 surrogates in this pilot. Increase pa
 
 ## Stage 3 status
 
-`CTC Stage 3 - Joint Threshold Analysis.ipynb` contains six opt-in scans using the original model. Prototype-era pilot summaries were removed from the notebook; their data remain archived under `legacy_two_node_prototype_results/`. Stage 3 output files use the `stage3_*` prefix and will be generated when the corresponding scan cells are run. The Stage 1 candidate K and stimulus settings are exploratory inputs, not a confirmed CTC parameter window.
+`CTC Stage 3 - Joint Threshold Analysis.ipynb` contains six individually enabled scans using the shared original-model runner. Its initial condition follows the Stage 2 refined pilot: V4 200 pA, 8l cue 50 pA, 40/41 Hz mismatch, and K=6 rad/s (with K=3 as the lower-coupling comparison). Stage 2 selected these in a four-seed exploratory pilot; they are not validated efficacy ranges. Stage 3.3 varies the original model native local excitatory parameter `g_s`, not a newly invented `alpha`. Prototype-era pilot summaries were removed from the notebook; their data remain archived under `legacy_two_node_prototype_results/`. Stage 3 outputs use the `stage3_*` prefix. Enable one `RUN_EXP_3*` flag at a time; the default is to run nothing until explicitly enabled.

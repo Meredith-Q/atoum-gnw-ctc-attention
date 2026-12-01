@@ -1,4 +1,4 @@
-"""Stage 0–2 runners backed by the original ``model_class.Model`` equations.
+"""Stage 0–3 runners backed by the original ``model_class.Model`` equations.
 
 The model remains the original 40-area population-rate network. ``CTCModel``
 adds phases and an optional gate to long-range E→E FLN input; this module only
@@ -48,6 +48,14 @@ def _base_params():
     return deepcopy(_CALIBRATED_PARAMS)
 
 
+def native_model_parameter(name):
+    """Return one calibrated native Model parameter without changing it."""
+    params = _base_params()
+    if name not in params:
+        raise KeyError(f"Unknown native Model parameter: {name!r}")
+    return deepcopy(params[name])
+
+
 def _rolling_plv(delta, width):
     z = np.exp(1j * np.asarray(delta, dtype=float))
     width = max(1, int(width))
@@ -92,6 +100,16 @@ def run_original_model(
         raise ValueError("configuration must be A, B, or C")
 
     network = _base_params()
+    native_overrides = p.get("native_model_overrides", {})
+    if not isinstance(native_overrides, dict):
+        raise TypeError("native_model_overrides must be a dict of original Model parameter values")
+    unknown_native_parameters = set(native_overrides) - set(network)
+    if unknown_native_parameters:
+        raise KeyError(
+            "Unknown native Model parameter(s): "
+            + ", ".join(sorted(map(str, unknown_native_parameters)))
+        )
+    network.update(native_overrides)
     duration_ms = float(p.get("duration_ms", 800.0))
     dt_ms = float(p.get("dt_ms", 0.5))
     stim_on_ms = float(p.get("stim_on_ms", 50.0))
@@ -138,7 +156,7 @@ def run_original_model(
         "attention_control_on": float(p.get("attention_control_on_ms", stim_on_ms)) * ms,
         "attention_control_off": float(p.get("attention_control_off_ms", stim_off_ms)) * ms,
         # Optional workspace-triggered sensory re-entry. The native Model
-        # already implements this pathway; expose its parameters to Stage 0–2.
+        # already implements this pathway; expose its parameters to Stages 0–3.
         "attention_reentry_gain": float(p.get("attention_reentry_gain", 0.0)),
         "attention_reentry_current": float(p.get("attention_reentry_current_pA", 0.0)) * pA,
         "attention_sensory_floor_hz": float(p.get("attention_sensory_floor_hz", 5.0)) * Hz,
