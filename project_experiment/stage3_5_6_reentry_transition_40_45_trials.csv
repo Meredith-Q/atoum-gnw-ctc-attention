@@ -1,0 +1,5 @@
+reentry_pA,seed,ignited,latency_ms,late_hz,peak_w_hz,ignited_during_stimulus,ignited_late_post_stimulus,ignition_timing_category
+40.0,1,True,35.5,25.521230677462277,25.71118917480666,True,False,during_stimulus
+40.0,2,True,66.0,23.660621460425507,23.66505344794111,True,False,during_stimulus
+45.0,1,True,35.0,26.50810257777503,26.764319381874476,True,False,during_stimulus
+45.0,2,True,46.5,26.485086264559957,26.712199691715835,True,False,during_stimulus

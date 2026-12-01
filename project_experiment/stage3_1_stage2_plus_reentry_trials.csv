@@ -1,0 +1,7 @@
+workspace_reentry_pA,seed,ignited,ignition_latency_ms,peak_workspace_mean_hz,mean_workspace_during_stimulus_hz,mean_workspace_after_stimulus_hz,max_single_workspace_area_hz,ignited_during_stimulus,ignited_late_post_stimulus,ignition_timing_category
+0.0,1,False,,19.09600543341241,14.825147409554944,15.645415012666463,35.074992741023095,False,False,no_ignition
+0.0,2,False,,17.70766287601668,14.68090081503451,15.600339359884783,35.08732818314427,False,False,no_ignition
+0.0,3,False,,15.985598243244548,14.508222669725422,15.503885116137106,35.18051976026608,False,False,no_ignition
+50.0,1,True,35.0,27.35949072375929,25.733618585340082,27.24793655841001,43.503924736882915,True,False,during_stimulus
+50.0,2,True,46.0,27.337595995340447,25.331610670240376,27.227607956929592,43.50837358481002,True,False,during_stimulus
+50.0,3,True,92.0,27.336402476673836,24.226658766444263,27.228725786634516,43.49343538189462,True,False,during_stimulus

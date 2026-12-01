@@ -1,0 +1,6 @@
+condition,eventual_ignition_probability,during_stimulus_ignition_probability,late_post_stimulus_ignition_probability,ignition_probability,n,mean_latency_ms,latency_variance_success_ms2,mean_peak_W_hz
+baseline,0.0,0.0,0.0,0.0,2,,,18.04306659676609
+combined_perturbation,0.0,0.0,0.0,0.0,2,,,16.06860306909519
+lower_task_gain,0.0,0.0,0.0,0.0,2,,,17.397190538555304
+slower_synchrony,0.0,0.0,0.0,0.0,2,,,16.14809346705991
+weaker_competition_suppression,0.0,0.0,0.0,0.0,2,,,18.04306659676609

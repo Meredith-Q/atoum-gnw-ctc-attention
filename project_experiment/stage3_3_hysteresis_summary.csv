@@ -1,0 +1,7 @@
+g_s_factor,mean_onset_pA,mean_offset_pA,mean_width_pA,sd_width_pA
+0.5,,300.0,,
+0.75,,300.0,,
+1.0,,300.0,,
+1.25,130.0,,,
+1.5,120.0,,,
+2.0,100.0,,,

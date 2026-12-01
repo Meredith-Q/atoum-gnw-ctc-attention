@@ -1,0 +1,4 @@
+condition,n,eventual_ignition_probability,during_stimulus_ignition_probability,late_post_stimulus_ignition_probability,mean_latency_ms,latency_sd_ms,mean_W_after_hz,mean_above_threshold_after_ms,mean_peak_W_hz,ignition_probability
+A_target_decay,10,1.0,0.7,0.3,494.4,736.6817419271968,22.868388393773227,682.6,23.61264127958169,1.0
+B_competition,10,1.0,0.4,0.6,912.1,750.5333955113375,21.508396669973187,556.65,22.584192017941696,1.0
+C_resource,10,1.0,0.4,0.6,910.2,749.1790024939152,21.52319839878655,558.55,22.573722774712433,1.0
