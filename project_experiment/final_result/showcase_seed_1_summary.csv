@@ -1,0 +1,4 @@
+seed,condition,ignited,ignition_onset_ms,latency_from_stimulus_ms,atoum_pfc_area_index,atoum_pfc_area_label,atoum_pfc_endpoint_rate_hz,atoum_style_endpoint_gt20hz,mean_workspace_coherence,mean_workspace_coherence_during_stimulus,mean_workspace_coherence_post_stimulus,mean_reentry_gate,peak_reentry_current_pA,peak_single_workspace_area_rate_hz,stimulus_pA,workspace_reentry_max_pA,phase_gate_threshold
+1,original_model,False,,,23,9/46d,29.914676679244078,True,,,,,0.0,37.121661513011865,500.0,40.0,0.65
+1,ctc_visual_attention,False,,,23,9/46d,25.29424787191835,True,0.9823333938523292,0.9853050573449068,0.9969016742485178,,0.0,35.074992741023095,500.0,40.0,0.65
+1,ctc_plus_sync_gated_reentry,True,85.5,35.5,23,9/46d,26.135582295790286,True,0.9823333938523292,0.9853050573449068,0.9969016742485178,0.9504441248347146,34.416346605976415,40.85291187793455,500.0,40.0,0.65

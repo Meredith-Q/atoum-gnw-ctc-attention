@@ -456,6 +456,10 @@ class Model:
         """
         return None
 
+    def get_workspace_reentry_phase_gate(self, i_t):
+        """Optional scalar gate applied only to workspace re-entry current."""
+        return 1.0
+
     def get_attention_task_gain(self, i_t):
         """Return the task-related multiplicative gain applied to sensory input."""
         return float(self.attention_task_trace[i_t])
@@ -517,9 +521,11 @@ class Model:
                 + self.attention_reentry_gain * ignition_fraction
             )
 
+            workspace_reentry_phase_gate = self.get_workspace_reentry_phase_gate(i_t)
             if self.workspace_reentry_current > 0 * pA:
                 self.i_workspace_reentry[i_t, self.workspace_indices] = (
                     self.workspace_reentry_current * ignition_fraction
+                    * workspace_reentry_phase_gate
                 )
 
             # Re-entry is enabled only after a sensory stimulus has occurred

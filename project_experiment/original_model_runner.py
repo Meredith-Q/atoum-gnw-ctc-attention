@@ -84,7 +84,7 @@ def _phase_lock_time(time_ms, theta_s, theta_w, window_ms=100.0,
 
 def run_original_model(
     *, seed=1, params=None, configuration="A", stimulus_schedule=None,
-    phase_on=True,
+    phase_on=True, ctc_enabled=True,
 ):
     """Run one full-network trial and return V4/workspace rate and phase traces.
 
@@ -162,6 +162,8 @@ def run_original_model(
         "attention_sensory_floor_hz": float(p.get("attention_sensory_floor_hz", 5.0)) * Hz,
         "attention_ignition_slope_hz": float(p.get("attention_ignition_slope_hz", 2.0)) * Hz,
         "workspace_reentry_current": float(p.get("workspace_reentry_current_pA", 0.0)) * pA,
+        "workspace_reentry_phase_gate_enabled": bool(p.get("workspace_reentry_phase_gate_enabled", False)),
+        "workspace_reentry_phase_threshold": float(p.get("workspace_reentry_phase_threshold", 0.65)),
         "experiment_attention_mode": p.get("attention_mode", "both"),
         "experiment_decay_mode": p.get("decay_mode", "none"),
         "experiment_task_decay_tau_ms": float(p.get("task_decay_tau_ms", 100.0)),
@@ -191,23 +193,26 @@ def run_original_model(
     disable_longrange_ee = bool(
         p.get("disable_longrange_ee_override", condition == "B")
     )
-    model_type = CTCModel
-    model = model_type(
-        talky=False,
-        network_params=network,
-        phase_mean_hz=float(p.get("phase_frequency_hz", p.get("phase_frequency_s_hz", 10.0))),
-        phase_frequency_spread_hz=float(p.get("phase_frequency_spread_hz", 0.3)),
-        phase_coupling_rad_s=float(p.get("phase_coupling_rad_s", p.get("K_rad_s", 2.5)))
-        if phase_on else 0.0,
-        phase_diffusion_rad_sqrt_s=float(p.get("phase_diffusion_rad_sqrt_s", 0.0)),
-        phase_gate_depth=float(p.get("phase_gate_strength", 0.5)) if phase_on else 0.0,
-        phase_preferred_offset_rad=float(p.get("phase_offset_rad", 0.0)),
-        phase_seed=10000 + int(seed),
-        phase_mode=phase_mode if phase_on else "uncoupled",
-        common_drive_frequency_hz=float(p.get("common_frequency_hz", 10.0)),
-        disable_longrange_ee=disable_longrange_ee,
-        phase_gate_scale=float(p.get("g_sw", 0.95)) / 0.95,
-    )
+    if ctc_enabled:
+        model = CTCModel(
+            talky=False,
+            network_params=network,
+            phase_mean_hz=float(p.get("phase_frequency_hz", p.get("phase_frequency_s_hz", 10.0))),
+            phase_frequency_spread_hz=float(p.get("phase_frequency_spread_hz", 0.3)),
+            phase_coupling_rad_s=float(p.get("phase_coupling_rad_s", p.get("K_rad_s", 2.5)))
+            if phase_on else 0.0,
+            phase_diffusion_rad_sqrt_s=float(p.get("phase_diffusion_rad_sqrt_s", 0.0)),
+            phase_gate_depth=float(p.get("phase_gate_strength", 0.5)) if phase_on else 0.0,
+            phase_preferred_offset_rad=float(p.get("phase_offset_rad", 0.0)),
+            phase_seed=10000 + int(seed),
+            phase_mode=phase_mode if phase_on else "uncoupled",
+            common_drive_frequency_hz=float(p.get("common_frequency_hz", 10.0)),
+            disable_longrange_ee=disable_longrange_ee,
+            phase_gate_scale=float(p.get("g_sw", 0.95)) / 0.95,
+        )
+    else:
+        # Strict baseline: instantiate the original rate model directly.
+        model = Model(talky=False, network_params=network)
 
     if stimulus_schedule is not None:
         source_index = model.network_params[b"area_list"].index(sensory_area)
@@ -228,14 +233,30 @@ def run_original_model(
     rate_s = np.asarray(model.get_r(1)[:, source_idx] / Hz, dtype=float)
     workspace_rates = np.asarray(model.get_r(1)[:, workspace_idx] / Hz, dtype=float)
     rate_w = workspace_rates.mean(axis=1)
-    phase = np.asarray(model.get_phase(), dtype=float)
-    phase_s = phase[:, source_idx]
-    phase_w = np.angle(np.exp(1j * phase[:, workspace_idx]).mean(axis=1))
-    delta = (phase_w - phase_s + np.pi) % (2 * np.pi) - np.pi
     dt = float(np.median(np.diff(time_ms)))
     win = max(1, int(round(float(p.get("phase_window_ms", 50.0)) / dt)))
-    phase_gate = np.asarray(model.get_phase_gate(), dtype=float)
-    gain = np.mean(phase_gate[:, workspace_idx, source_idx], axis=1)
+    if hasattr(model, "get_phase"):
+        phase = np.asarray(model.get_phase(), dtype=float)
+        phase_s = phase[:, source_idx]
+        phase_w = np.angle(np.exp(1j * phase[:, workspace_idx]).mean(axis=1))
+        delta = (phase_w - phase_s + np.pi) % (2 * np.pi) - np.pi
+        phase_gate = np.asarray(model.get_phase_gate(), dtype=float)
+        gain = np.mean(phase_gate[:, workspace_idx, source_idx], axis=1)
+        phase_coherence = np.asarray(
+            getattr(model, "workspace_phase_coherence", np.full_like(time_ms, np.nan)),
+            dtype=float,
+        )
+        reentry_gate_trace = np.asarray(
+            getattr(model, "workspace_reentry_phase_gate", np.ones_like(time_ms)),
+            dtype=float,
+        )
+    else:
+        phase_s = np.full_like(time_ms, np.nan, dtype=float)
+        phase_w = np.full_like(time_ms, np.nan, dtype=float)
+        delta = np.full_like(time_ms, np.nan, dtype=float)
+        gain = np.ones_like(time_ms, dtype=float)
+        phase_coherence = np.full_like(time_ms, np.nan, dtype=float)
+        reentry_gate_trace = np.ones_like(time_ms, dtype=float)
 
     ignition_threshold = float(p.get("ignition_threshold_hz", 20.0))
     ignition_duration = float(p.get("ignition_duration_ms", 50.0))
@@ -264,6 +285,11 @@ def run_original_model(
         "phase_locking_value": _rolling_plv(delta, win),
         "phase_gate_strength_trace": gain,
         "g_sw_effective": gain,
+        "workspace_phase_coherence": phase_coherence,
+        "workspace_reentry_phase_gate": reentry_gate_trace,
+        "workspace_reentry_current_pA": np.asarray(
+            model.i_workspace_reentry[:, workspace_idx].mean(axis=1) / pA, dtype=float
+        ),
         "ignited": ignited,
         "ignition_latency_ms": latency,
         "ignition_onset_ms": float(time_ms[hits[0]]) if ignited else float("nan"),
@@ -278,6 +304,14 @@ def run_original_model(
 def simulate_stage0(configuration="A", *, seed=1, params=None):
     """Backward-compatible Stage 0 API, now running the original full model."""
     return run_original_model(seed=seed, params=params, configuration=configuration)
+
+
+def simulate_native_baseline(*, seed=1, params=None, stimulus_schedule=None):
+    """Run the original rate model directly, without the CTC phase extension."""
+    return run_original_model(
+        seed=seed, params=params, configuration="A",
+        stimulus_schedule=stimulus_schedule, phase_on=False, ctc_enabled=False,
+    )
 
 
 def simulate_joint(*, seed=1, params=None, stimulus_schedule=None,

@@ -106,6 +106,43 @@ class CTCModel(Model):
         self._task_above_count = 0
         self._task_active_ms = 0.0
         self._initialize_phase_state()
+        self.workspace_phase_coherence = np.zeros(self.n_t, dtype=float)
+        self.workspace_reentry_phase_gate = np.ones(self.n_t, dtype=float)
+        if self.workspace_indices:
+            initial_phases = self.phase_rad[0, self.workspace_indices]
+            initial_coherence = float(abs(np.exp(1j * initial_phases).mean()))
+            self.workspace_phase_coherence[0] = initial_coherence
+            if bool(self.network_params.get("workspace_reentry_phase_gate_enabled", False)):
+                threshold = float(self.network_params.get("workspace_reentry_phase_threshold", 0.65))
+                if not 0.0 <= threshold < 1.0:
+                    raise ValueError("workspace_reentry_phase_threshold must be in [0, 1)")
+                self.workspace_reentry_phase_gate[0] = float(
+                    np.clip((initial_coherence - threshold) / (1.0 - threshold), 0.0, 1.0)
+                )
+
+    def get_workspace_reentry_phase_gate(self, i_t):
+        """Gate workspace re-entry by synchrony among the selected workspace phases.
+
+        The gate is zero below the configured coherence threshold and rises
+        linearly to one at perfect phase alignment. This is separate from the
+        pairwise FLN phase gate used for long-range E-to-E transmission.
+        """
+        p = self.network_params
+        if not self.workspace_indices:
+            self.workspace_reentry_phase_gate[i_t] = 1.0
+            return 1.0
+        phases = self.phase_rad[i_t - 1, self.workspace_indices]
+        coherence = float(abs(np.exp(1j * phases).mean()))
+        self.workspace_phase_coherence[i_t] = coherence
+        if not bool(p.get("workspace_reentry_phase_gate_enabled", False)):
+            self.workspace_reentry_phase_gate[i_t] = 1.0
+            return 1.0
+        threshold = float(p.get("workspace_reentry_phase_threshold", 0.65))
+        if not 0.0 <= threshold < 1.0:
+            raise ValueError("workspace_reentry_phase_threshold must be in [0, 1)")
+        gate = float(np.clip((coherence - threshold) / (1.0 - threshold), 0.0, 1.0))
+        self.workspace_reentry_phase_gate[i_t] = gate
+        return gate
 
     def _dynamic_task_gain(self, i_t):
         """Apply the optional Stage 2 gain-decay mechanism once per step."""
