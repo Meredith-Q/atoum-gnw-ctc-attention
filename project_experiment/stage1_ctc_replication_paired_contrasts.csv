@@ -1,9 +1,0 @@
-stimulus_drive,K_rad_s,control,A_ignition_probability,control_ignition_probability,paired_difference_A_minus_control,paired_bootstrap_95ci_low,paired_bootstrap_95ci_high,A_only_pairs,control_only_pairs,mcnemar_one_sided_p,holm_adjusted_p_primary_A_vs_C
-0.12,2.0,C_one_way_phase_drag,0.0,0.0,0.0,0.0,0.0,0,0,1.0,1.0
-0.12,2.0,B_common_drive_no_link,0.0,0.0,0.0,0.0,0.0,0,0,1.0,
-0.12,3.0,C_one_way_phase_drag,0.0,0.0,0.0,0.0,0.0,0,0,1.0,1.0
-0.12,3.0,B_common_drive_no_link,0.0,0.0,0.0,0.0,0.0,0,0,1.0,
-0.14,2.0,C_one_way_phase_drag,0.0,0.0,0.0,0.0,0.0,0,0,1.0,1.0
-0.14,2.0,B_common_drive_no_link,0.0,0.0,0.0,0.0,0.0,0,0,1.0,
-0.14,3.0,C_one_way_phase_drag,0.0,0.0,0.0,0.0,0.0,0,0,1.0,1.0
-0.14,3.0,B_common_drive_no_link,0.0,0.0,0.0,0.0,0.0,0,0,1.0,

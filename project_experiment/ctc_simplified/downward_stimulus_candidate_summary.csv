@@ -1,0 +1,5 @@
+stimulus_pA,n_paired_seeds,FLN_catches,FLN_probability,CTC_catches,CTC_probability,CTC_only_seed_count,selective_candidate
+160.0,50,0,0.0,9,0.18,9,True
+165.0,100,0,0.0,35,0.35,35,True
+170.0,100,0,0.0,44,0.44,44,True
+175.0,50,1,0.02,26,0.52,26,False

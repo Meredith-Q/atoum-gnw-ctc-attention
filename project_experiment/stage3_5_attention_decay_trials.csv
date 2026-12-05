@@ -1,7 +1,0 @@
-condition,seed,ignited,latency_ms,mean_R,phase_lock_time_ms,phase_lock_latency_ms,peak_W_hz,mean_W_during_stimulus_hz,mean_W_after_hz,W_above_threshold_after_ms,ignited_during_stimulus,ignited_late_post_stimulus,ignition_timing_category
-A_target_decay,1,False,,0.5067774080433844,,,18.98508879173357,14.193967674986153,15.787450072309785,0.0,False,False,no_ignition
-A_target_decay,2,False,,0.37317298260044934,,,17.795440992181046,13.857819291835211,15.821408778418341,0.0,False,False,no_ignition
-B_competition,1,False,,0.4812682190177869,,,18.595850736042625,14.169545077687626,15.78053318283878,0.0,False,False,no_ignition
-B_competition,2,False,,0.3316977601374129,,,17.490282457489553,13.820546338717984,15.814532048141515,0.0,False,False,no_ignition
-C_resource,1,False,,0.4991406515696583,,,18.59584433648392,14.162828104986522,15.782622813230573,0.0,False,False,no_ignition
-C_resource,2,False,,0.3415783429039636,,,17.490274561944307,13.818292794165316,15.816211466010762,0.0,False,False,no_ignition

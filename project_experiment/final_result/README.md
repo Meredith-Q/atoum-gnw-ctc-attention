@@ -7,7 +7,7 @@ Open `Final Model Showcase.ipynb` for the presentation notebook. It explains the
 ## Three-step presentation
 
 1. **Original model:** the original 40-area AToum rate model and FLN anatomy. This condition has no CTC, no 8l cue, and no added workspace re-entry.
-2. **CTC visual attention:** V4 receives visual input, 8l receives the attention cue, and area phases modulate selected long-range FLN excitation. Workspace re-entry is off.
+2. **CTC visual attention:** V4 receives visual input, 8l receives the attention cue, and area phases modulate the selected directed long-range FLN group. Workspace re-entry is off.
 3. **CTC plus workspace maintenance:** the six workspace areas (F1, F2, F3, F4, 7a, 7b) form an instantaneous phase-coherence readout. That coherence gates workspace re-entry, which is also weighted by the model's smooth ignition signal.
 
 The re-entry gate is an explicit model extension. It is distinct from FLN anatomy and from the existing pairwise CTC gate on long-range excitation.

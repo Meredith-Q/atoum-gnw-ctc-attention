@@ -1,5 +1,0 @@
-condition,K_rad_s,n,eventual_ignition_probability,during_stimulus_ignition_probability,late_post_stimulus_ignition_probability,phase_lock_probability,mean_lock_latency_ms,mean_lock_time_ms,mean_R,ignition_probability,mean_ignition_latency_ms,sd_ignition_latency_ms
-coupled,3.0,2,0.0,0.0,0.0,0.0,,,0.3797850377278671,0.0,,
-coupled,6.0,2,0.0,0.0,0.0,0.0,,,0.4502762807776626,0.0,,
-coupled,10.8,2,0.0,0.0,0.0,0.0,,,0.5966953390613854,0.0,,
-no_phase_control,0.0,2,0.0,0.0,0.0,0.0,,,3.959825904841652e-14,0.0,,

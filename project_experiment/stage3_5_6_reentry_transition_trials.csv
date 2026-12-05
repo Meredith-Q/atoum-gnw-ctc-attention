@@ -1,5 +1,0 @@
-reentry_pA,seed,ignited,latency_ms,mean_after_hz,late_500_800_hz,peak_workspace_hz,ignited_during_stimulus,ignited_late_post_stimulus,ignition_timing_category
-25.0,1,False,,16.621224153748962,16.65478082457781,21.143243079381232,False,False,no_ignition
-25.0,2,False,,16.537798098258236,16.564530944867485,18.819944683604678,False,False,no_ignition
-35.0,1,True,35.5,17.768569046572765,17.881126542218695,22.8043621834928,True,False,during_stimulus
-35.0,2,False,,17.51960235705808,17.745289905380936,19.697802866895312,False,False,no_ignition
