@@ -197,9 +197,41 @@ class CTCModel(Model):
         if any(not np.isfinite(value) or not 0.0 <= value <= 1.0
                for value in self.phase_gate_group_depths):
             raise ValueError("Each phase gate group depth must be finite and in [0, 1]")
+        configured_sync_thresholds = self.network_params.get(
+            "phase_gate_group_sync_thresholds",
+            [0.65] * len(self.phase_gate_group_indices),
+        )
+        if len(configured_sync_thresholds) != len(self.phase_gate_group_indices):
+            raise ValueError(
+                "phase_gate_group_sync_thresholds must have one value for each phase_gate_groups entry"
+            )
+        self.phase_gate_group_sync_thresholds = [
+            float(value) for value in configured_sync_thresholds
+        ]
+        if any(not np.isfinite(value) or not 0.0 <= value < 1.0
+               for value in self.phase_gate_group_sync_thresholds):
+            raise ValueError(
+                "Each phase-gate synchrony threshold must be finite and in [0, 1)"
+            )
         self.phase_gate_history = np.ones(
             (self.n_t, self.n_area, self.n_area), dtype=np.float32
         )
+        self.phase_gate_group_coherence = np.zeros(
+            (self.n_t, len(self.phase_gate_group_indices)), dtype=float
+        )
+        self.phase_gate_sync_envelope = np.zeros_like(
+            self.phase_gate_group_coherence
+        )
+        for group_idx, (indices, threshold) in enumerate(zip(
+                self.phase_gate_group_indices,
+                self.phase_gate_group_sync_thresholds)):
+            initial_coherence = float(
+                abs(np.exp(1j * self.phase_rad[0, indices]).mean())
+            )
+            self.phase_gate_group_coherence[0, group_idx] = initial_coherence
+            self.phase_gate_sync_envelope[0, group_idx] = np.clip(
+                (initial_coherence - threshold) / (1.0 - threshold), 0.0, 1.0
+            )
 
     def get_longrange_gate_matrix(self, i_t):
         """Advance area phases and return target-by-source E-to-E gates."""
@@ -228,12 +260,26 @@ class CTCModel(Model):
         )
         phase_alignment = np.cos(phase_difference)
         if self.phase_gate_group_indices:
-            # Each anatomical group gets its own CTC depth while sharing the
-            # same phase-difference rule. Cross-group links stay ungated.
+            # Global group synchrony scales the pairwise phase gate. Below the
+            # configured coherence threshold, CTC modulation is off; above it,
+            # pairwise phase alignment can modulate existing FLN links.
             gate = np.ones_like(phase_alignment)
-            for group_indices, group_depth in zip(
-                    self.phase_gate_group_indices, self.phase_gate_group_depths):
-                group_gain = 1.0 + group_depth * phase_alignment
+            for group_idx, (group_indices, group_depth, threshold) in enumerate(zip(
+                    self.phase_gate_group_indices,
+                    self.phase_gate_group_depths,
+                    self.phase_gate_group_sync_thresholds)):
+                coherence = float(
+                    abs(np.exp(1j * self.phase_rad[i_t, group_indices]).mean())
+                )
+                sync_envelope = float(np.clip(
+                    (coherence - threshold) / (1.0 - threshold), 0.0, 1.0
+                ))
+                self.phase_gate_group_coherence[i_t, group_idx] = coherence
+                self.phase_gate_sync_envelope[i_t, group_idx] = sync_envelope
+                group_gain = (
+                    1.0
+                    + group_depth * sync_envelope * phase_alignment
+                )
                 gate[np.ix_(group_indices, group_indices)] = group_gain[
                     np.ix_(group_indices, group_indices)
                 ]
@@ -249,3 +295,11 @@ class CTCModel(Model):
     def get_phase_gate(self):
         """Return phase-gate traces, shape (time, target, source)."""
         return self.phase_gate_history
+
+    def get_phase_gate_group_coherence(self):
+        """Return instantaneous synchrony R(t), shape (time, gate group)."""
+        return self.phase_gate_group_coherence
+
+    def get_phase_gate_sync_envelope(self):
+        """Return normalized synchrony envelopes that scale phase gates."""
+        return self.phase_gate_sync_envelope
