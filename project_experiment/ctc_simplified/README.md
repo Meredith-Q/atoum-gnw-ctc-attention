@@ -1,11 +1,11 @@
 # Simplified CTC workflow
 
-This notebook extends the original AToum 40-area firing-rate model with a synchrony-dependent phase gate on selected existing excitatory FLN links.
+This notebook extends the original AToum 40-area firing-rate model with synchrony-dependent phase gating on selected existing excitatory FLN links.
 
-- **Stage 0:** the visual group (V1, V2, V4) uses its instantaneous phase coherence R(t) to scale pairwise phase effects on visual FLN links.
-- **Stage 1:** the workspace group (F1, F2, F3, F4, 7a, 7b) uses its own R(t), threshold, and maximum modulation depth.
-- **Stage 2:** the original model and modified model are run live, with matched V1 stimulus/noise/seed, at 170 pA and seed 53. CTC maximum depths are 0.5 (visual) and 1.0 (workspace); the new synchrony thresholds are 0.65 for both groups. The cell reports whether this selected seed still passes selectively after adding synchrony dependence.
+- **Stage 0:** visual-area FLN links use visual-group synchrony.
+- **Stage 1:** workspace FLN links use workspace-group synchrony.
+- **Stage 2:** runs the original and CTC models live under matched stimulus, noise, and seed settings.
 
-The phase-gate rule is `gain_ij(t) = 1 + g_max * S(R(t)) * cos(theta_i - theta_j)`, where `S(R) = clip((R - R_threshold)/(1 - R_threshold), 0, 1)`. Thus group synchrony sets the modulation envelope, and pairwise phase difference sets whether a particular link is strengthened or weakened. Below threshold, the CTC modulation is zero and the original FLN gain is retained. The thresholds are explicit modeling assumptions and should be explored, not treated as measured biological constants.
+A single `CTC_GATE` value controls the maximum modulation depth in both visual and workspace groups. At full synchrony, each selected link gain ranges from `1 - CTC_GATE` to `1 + CTC_GATE`; below the group's synchrony threshold, its gain remains 1. The visual and workspace synchrony thresholds stay independently configurable.
 
-All Stage 0–2 figures are produced from simulations run in the notebook. No scan tables, saved trajectories, or saved plots are loaded. Stage 2 uses a seed selected from a previous scan, so it is an illustrative trial rather than an unbiased probability estimate.
+With `CTC_GATE = 0`, both groups have unit gain and the CTC model should match the original model's rate trajectories under an identical seed and protocol. Increasing the shared value enables stronger synchrony-dependent modulation in both groups. Stage 2 uses a candidate 170 pA stimulus and one seed; it is illustrative, not a success-rate estimate. All figures are generated from live simulations, and the notebook does not read saved result traces or images.
